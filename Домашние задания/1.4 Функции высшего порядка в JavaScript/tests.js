@@ -33,6 +33,33 @@ describe("Домашнее задание к занятию «Функции д�
       expect(upgMultiply3(2, 2, 3)).toEqual("Вычисляем: 12");
       expect(upgMultiply3(2, 2, 4)).toEqual("Вычисляем: 16"); // должно заново вычисляться
     });
+
+    it('декоратор различает undefined и null', () => {
+      const inspectType = cachingDecoratorNew((value) => typeof value);
+
+      expect(inspectType(undefined)).toBe('Вычисляем: undefined');
+      expect(inspectType(null)).toBe('Вычисляем: object');
+      expect(inspectType(undefined)).toBe('Из кеша: undefined');
+      expect(inspectType(null)).toBe('Из кеша: object');
+    });
+
+    it('декоратор кеширует BigInt и отличает его от числа', () => {
+      const inspectType = cachingDecoratorNew((value) => typeof value);
+
+      expect(inspectType(1n)).toBe('Вычисляем: bigint');
+      expect(inspectType(1)).toBe('Вычисляем: number');
+      expect(inspectType(1n)).toBe('Из кеша: bigint');
+    });
+
+    it('декоратор различает объекты с одинаковым содержимым', () => {
+      const first = { value: 1 };
+      const second = { value: 1 };
+      const compare = cachingDecoratorNew((value) => value === first);
+
+      expect(compare(first)).toBe('Вычисляем: true');
+      expect(compare(second)).toBe('Вычисляем: false');
+      expect(compare(first)).toBe('Из кеша: true');
+    });
   });
 
   describe("Задача №2 Усовершенствованный декоратор отложенного вызова", () => {
