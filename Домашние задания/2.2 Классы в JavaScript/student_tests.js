@@ -38,6 +38,19 @@ describe('Домашнее задание к лекции «Классы». До
       expect(student.getAverageBySubject("математика")).toEqual(4);
     });
 
+    it('добавление только числовых оценок по любому предмету', () => {
+      student.addMark('5', 'физика');
+      student.addMark(NaN, 'физика');
+      expect(student.getAverageBySubject('физика')).toBe(0);
+
+      student.addMark(5, 'constructor');
+      student.addMark(3, '__proto__');
+      student.addMark(3, '__proto__');
+      expect(student.getAverageBySubject('constructor')).toBe(5);
+      expect(student.getAverageBySubject('__proto__')).toBe(3);
+      expect(student.getAverage()).toBe(4);
+    });
+
     it('подсчёт средней оценки по несуществующему предмету', () => {
       student.addMark(3, "математика");
       student.addMark(5, "математика");

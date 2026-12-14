@@ -112,5 +112,24 @@ describe('Домашнее задание к лекции «Классы в Java
       const secondBook = library.giveBookByName('Судовой журнал');
       expect(secondBook).toEqual(null);
     });
-  })
+
+    it('возврат книги после восстановления', () => {
+      const book = new Book('Герман Гессе', 'Демиан', 1919, 176);
+      library.addBook(book);
+      library.addBook(new Magazine('Мурзилка', 1924, 60));
+      expect(library.findBookBy('releaseDate', 1919)).toBe(book);
+
+      const borrowedBook = library.giveBookByName('Демиан');
+      expect(borrowedBook).toBe(book);
+      expect(library.findBookBy('releaseDate', 1919)).toBeNull();
+
+      borrowedBook.state = 30;
+      library.addBook(borrowedBook);
+      expect(library.findBookBy('releaseDate', 1919)).toBeNull();
+
+      borrowedBook.fix();
+      library.addBook(borrowedBook);
+      expect(library.findBookBy('releaseDate', 1919)).toBe(book);
+    });
+  });
 });
