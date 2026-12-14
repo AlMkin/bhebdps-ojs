@@ -134,4 +134,43 @@ describe('Домашнее задание к лекции «Асинхронно
       done();
     }, 1000);
   });
+
+  describe('изменение коллекции во время звонка', () => {
+    let callback;
+
+    beforeEach(() => {
+      jasmine.clock().install();
+      callback = jasmine.createSpy('callback');
+      clock.getCurrentFormattedTime = () => '16:45';
+    });
+
+    afterEach(() => {
+      clock.stop();
+      jasmine.clock().uninstall();
+    });
+
+    it('очистка будильника отменяет остальные звонки на эту минуту', () => {
+      clock.addClock('16:45', () => clock.clearAlarms());
+      clock.addClock('16:45', callback);
+      clock.start();
+
+      jasmine.clock().tick(1000);
+
+      expect(callback).not.toHaveBeenCalled();
+      expect(clock.intervalId).toBeNull();
+      expect(clock.alarmCollection.length).toBe(0);
+    });
+
+    it('удаление по времени отменяет остальные звонки на эту минуту', () => {
+      clock.addClock('16:45', () => clock.removeClock('16:45'));
+      clock.addClock('16:45', callback);
+      clock.start();
+
+      jasmine.clock().tick(1000);
+
+      expect(callback).not.toHaveBeenCalled();
+      expect(clock.intervalId).not.toBeNull();
+      expect(clock.alarmCollection.length).toBe(0);
+    });
+  });
 });
